@@ -21,21 +21,33 @@ import {
   Box,
   Stack,
   Alert,
+  Select,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { z } from "zod";
-import { Stethoscope, UserPlus, ShieldAlert } from "lucide-react";
+import { Stethoscope, UserPlus, ShieldAlert, Fingerprint } from "lucide-react";
 
 const signupSchema = z
   .object({
     name: z.string().min(2, "Name must be at least 2 characters"),
     email: z.string().email("Invalid email address"),
+    role: z.enum(["patient", "doctor", "receptionist"]),
+    adminId: z.string().optional(),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Passwords don't match",
     path: ["confirmPassword"],
+  })
+  .refine((data) => {
+    if ((data.role === "doctor" || data.role === "receptionist") && !data.adminId) {
+      return false;
+    }
+    return true;
+  }, {
+    message: "Management Admin ID is required for this role",
+    path: ["adminId"],
   });
 
 export default function SignupPage() {
@@ -43,11 +55,14 @@ export default function SignupPage() {
   const router = useRouter();
   const loading = useSelector((state: RootState) => state.auth.loading);
   const error = useSelector((state: RootState) => state.auth.error);
+  const currentUser = useSelector((state: RootState) => state.user.userData);
 
   const form = useForm({
     initialValues: {
       name: "",
       email: "",
+      role: "patient",
+      adminId: currentUser?.uid || "",
       password: "",
       confirmPassword: "",
     },
@@ -60,6 +75,7 @@ export default function SignupPage() {
       form.setErrors({
         name: errors.name?.[0],
         email: errors.email?.[0],
+        adminId: errors.adminId?.[0],
         password: errors.password?.[0],
         confirmPassword: errors.confirmPassword?.[0],
       });
@@ -67,13 +83,15 @@ export default function SignupPage() {
     }
     const { confirmPassword: _, ...signupData } = values;
     try {
-      await dispatch(signupUserAction({ ...signupData, role: "admin" }));
-      toast.success("Admin account created! Welcome to ClinicAI!");
+      await dispatch(signupUserAction({ ...signupData, role: values.role as any }));
+      toast.success(`${values.role.toUpperCase()} account created successfully!`);
       router.push("/dashboard");
     } catch (err: any) {
       toast.error(err.message || "Signup failed. Please try again.");
     }
   };
+
+  const showAdminId = form.values.role === "doctor" || form.values.role === "receptionist";
 
   return (
     <Box
@@ -97,26 +115,9 @@ export default function SignupPage() {
             ClinicAI
           </Title>
           <Text c="gray.5" size="sm">
-            Administrator Setup
+            Join our medical network
           </Text>
         </Stack>
-
-        {/* Info banner */}
-        <Alert
-          icon={<ShieldAlert size={16} />}
-          color="yellow"
-          variant="light"
-          mb="lg"
-          radius="md"
-          styles={{ root: { backgroundColor: "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.2)" }, message: { color: "#fde047" }, icon: { color: "#fde047" } }}
-        >
-          <Text size="sm" style={{ color: "#fde047" }} fw={500}>
-            This page is for the initial Admin account only.
-          </Text>
-          <Text size="xs" style={{ color: "#fde047", opacity: 0.8 }} mt={4}>
-            Doctor &amp; Receptionist accounts are created by Admin · Patient accounts are added by Receptionist
-          </Text>
-        </Alert>
 
         <Paper
           radius="lg"
@@ -129,7 +130,7 @@ export default function SignupPage() {
           }}
         >
           <Title order={2} size="h3" fw={700} mb={25} className="text-white">
-            Create Admin Account
+            Create Account
           </Title>
 
           {error && (
@@ -152,7 +153,7 @@ export default function SignupPage() {
             <Stack gap="md">
               <TextInput
                 label={<Text c="gray.4" size="sm" fw={500}>Full Name</Text>}
-                placeholder="Admin Name"
+                placeholder="John Doe"
                 required
                 size="md"
                 styles={{
@@ -167,7 +168,7 @@ export default function SignupPage() {
 
               <TextInput
                 label={<Text c="gray.4" size="sm" fw={500}>Email Address</Text>}
-                placeholder="admin@clinic.com"
+                placeholder="email@example.com"
                 required
                 size="md"
                 styles={{
@@ -179,6 +180,49 @@ export default function SignupPage() {
                 }}
                 {...form.getInputProps("email")}
               />
+
+              <Select
+                label={<Text c="gray.4" size="sm" fw={500}>Account Role</Text>}
+                placeholder="Select role"
+                required
+                size="md"
+                data={[
+                  { value: "patient", label: "Patient" },
+                  { value: "doctor", label: "Doctor (Requires Admin ID)" },
+                  { value: "receptionist", label: "Receptionist (Requires Admin ID)" },
+                ]}
+                styles={{
+                  input: {
+                    backgroundColor: "rgba(255, 255, 255, 0.05)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    color: "white",
+                  },
+                  dropdown: {
+                    backgroundColor: "#0a0f1e",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
+                    color: "white",
+                  },
+                }}
+                {...form.getInputProps("role")}
+              />
+
+              {showAdminId && (
+                <TextInput
+                  label={<Text c="gray.4" size="sm" fw={500}>Management Admin ID</Text>}
+                  placeholder="Enter Admin ID"
+                  required
+                  size="md"
+                  leftSection={<Fingerprint size={16} />}
+                  styles={{
+                    input: {
+                      backgroundColor: "rgba(255, 255, 255, 0.05)",
+                      border: "1px solid rgba(255, 255, 255, 0.1)",
+                      color: "white",
+                    },
+                  }}
+                  {...form.getInputProps("adminId")}
+                />
+              )}
 
               <PasswordInput
                 label={<Text c="gray.4" size="sm" fw={500}>Password</Text>}
@@ -223,7 +267,7 @@ export default function SignupPage() {
                 leftSection={<UserPlus size={18} />}
                 className="mt-4 shadow-lg shadow-cyan-500/20"
               >
-                Create Admin Account
+                Create Account
               </Button>
             </Stack>
           </form>
@@ -235,6 +279,13 @@ export default function SignupPage() {
             </Anchor>
           </Text>
         </Paper>
+         {/* Footer for Admin direct access */}
+         <Text ta="center" mt="lg" size="xs" c="gray.6">
+            Clinic Administrator? {" "}
+            <Anchor component={Link} href="/signup/admin" c="gray.5" td="underline">
+              Initial Setup Page
+            </Anchor>
+          </Text>
       </Container>
     </Box>
   );

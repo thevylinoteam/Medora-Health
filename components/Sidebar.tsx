@@ -85,6 +85,10 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
 
   const displayName =
     userData?.name || loginData?.displayName || loginData?.email || "User";
+    
+  // Add Admin ID to sidebar footer if it exists
+  const adminIdentifier = userData?.adminId || (userData?.role === 'admin' ? userData.uid : null);
+  
   const initials = displayName
     .split(" ")
     .filter(Boolean)
@@ -262,6 +266,11 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
               >
                 {roleInfo.label}
               </Badge>
+              {adminIdentifier && (
+                <Text size="10px" c="gray.6" mt={4} truncate title={`AdminID: ${adminIdentifier}`}>
+                  ID: {adminIdentifier.slice(0, 8)}...
+                </Text>
+              )}
             </Box>
           </Group>
 

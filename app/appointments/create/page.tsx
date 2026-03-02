@@ -45,7 +45,7 @@ export default function CreateAppointment() {
 }
 
 function CreateAppointmentInner() {
-  const { loading } = useRequireAuth(['admin', 'receptionist', 'doctor']);
+  const { loading } = useRequireAuth(['admin', 'receptionist', 'doctor', 'patient']);
   const dispatch = useDispatch() as AppDispatch;
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -53,14 +53,15 @@ function CreateAppointmentInner() {
   const currentUser = useSelector((state: RootState) => state.user.userData);
 
   const isDoctor = currentUser?.role === 'doctor';
+  const isPatient = currentUser?.role === 'patient';
 
   // Read prefill params from URL e.g. /appointments/create?patientId=xxx&patientName=John
-  const prefillPatientId   = searchParams?.get('patientId')   ?? '';
-  const prefillPatientName = searchParams?.get('patientName') ?? '';
+  const prefillPatientId   = searchParams?.get('patientId')   ?? (isPatient ? currentUser?.uid : '');
+  const prefillPatientName = searchParams?.get('patientName') ?? (isPatient ? currentUser?.name : '');
 
   const [form, setForm] = useState<AppointmentForm>({
-    patientId:   prefillPatientId,
-    patientName: prefillPatientName,
+    patientId:   prefillPatientId || '',
+    patientName: prefillPatientName || '',
     doctorId:   isDoctor ? (currentUser?.uid ?? '') : '',
     doctorName: isDoctor ? (currentUser?.name ?? '') : '',
     scheduledAt: '',
@@ -81,7 +82,14 @@ function CreateAppointmentInner() {
   useEffect(() => {
     if (isDoctor) return;
     setDoctorsLoading(true);
-    getDocs(query(collection(db, 'users'), where('role', '==', 'doctor')))
+    const adminId = currentUser?.adminId || (currentUser?.role === 'admin' ? currentUser.uid : null);
+    
+    let q = query(collection(db, 'users'), where('role', '==', 'doctor'));
+    if (adminId) {
+      q = query(collection(db, 'users'), where('role', '==', 'doctor'), where('adminId', '==', adminId));
+    }
+
+    getDocs(q)
       .then((snap) => {
         const list: DoctorOption[] = snap.docs.map((d) => {
           const data = d.data();
@@ -89,9 +97,12 @@ function CreateAppointmentInner() {
         });
         setDoctors(list);
       })
-      .catch(() => toast.error('Could not load doctors list.'))
+      .catch((err) => {
+        console.error('Error loading doctors:', err);
+        toast.error('Could not load doctors list.');
+      })
       .finally(() => setDoctorsLoading(false));
-  }, [isDoctor]);
+  }, [isDoctor, currentUser]);
 
   // Auto-fill doctor when logged in as doctor
   useEffect(() => {
@@ -188,9 +199,9 @@ function CreateAppointmentInner() {
         {/* Patient */}
         <div>
           <label className={labelCls}>Patient <span className="text-red-500">*</span></label>
-          {prefillPatientId && prefillPatientName ? (
+          {(isPatient || (prefillPatientId && prefillPatientName)) ? (
             <input
-              value={`${prefillPatientName} (pre-filled)`}
+              value={`${isPatient ? currentUser?.name : prefillPatientName} (pre-filled)`}
               readOnly
               className={`${inputCls} bg-gray-50 cursor-not-allowed`}
             />
@@ -203,8 +214,8 @@ function CreateAppointmentInner() {
             </select>
           ) : (
             <div>
-              <input value={form.patientId} onChange={set('patientId')} placeholder="Enter patient ID" className={inputCls} />
-              <p className="text-xs text-gray-400 mt-1">No patients loaded — enter patient ID manually</p>
+              <input value={form.patientId} onChange={set('patientId')} placeholder="Search or Enter patient ID" className={inputCls} />
+              <p className="text-xs text-gray-400 mt-1">No patients found</p>
             </div>
           )}
           {errors.patientId && <p className={errorCls}>{errors.patientId}</p>}

@@ -35,6 +35,7 @@ export const signupUserAction =
         name: signupData.name,
         email: signupData.email,
         role: signupData.role || 'patient',
+        adminId: signupData.adminId || null, // Management Admin ID for Doctors/Receptionists
         createdAt: new Date().toISOString(),
       });
 

@@ -10,9 +10,10 @@ import {
   deleteDoc,
   orderBy,
   query,
+  where,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { AppDispatch } from '@/redux/store';
+import { AppDispatch, RootState } from '@/redux/store';
 import {
   setPatients,
   setCurrentPatient,
@@ -24,19 +25,30 @@ import { Patient, CreatePatientData, UpdatePatientData } from '@/app/types/patie
 
 /**
  * Thunk action to fetch all patients ordered by creation date.
+ * Scoped by adminId/clinic context.
  */
-export const fetchPatientsAction = () => async (dispatch: AppDispatch) => {
+export const fetchPatientsAction = () => async (dispatch: AppDispatch, getState: () => RootState) => {
   try {
     dispatch(setPatientLoading(true));
     dispatch(setPatientError(null));
 
+    const { userData } = getState().user;
+    const adminId = userData?.adminId || (userData?.role === 'admin' ? userData.uid : null);
+
     // Try ordered query first; fall back to unordered if index missing
     let snap;
     try {
-      const q = query(collection(db, 'patients'), orderBy('createdAt', 'desc'));
+      let q = query(collection(db, 'patients'), orderBy('createdAt', 'desc'));
+      if (adminId) {
+        q = query(collection(db, 'patients'), where('adminId', '==', adminId), orderBy('createdAt', 'desc'));
+      }
       snap = await getDocs(q);
     } catch {
-      snap = await getDocs(collection(db, 'patients'));
+      let q = query(collection(db, 'patients'));
+      if (adminId) {
+        q = query(collection(db, 'patients'), where('adminId', '==', adminId));
+      }
+      snap = await getDocs(q);
     }
     const patients: Patient[] = snap.docs.map((d) => ({
       id: d.id,
@@ -84,13 +96,18 @@ export const getPatientAction =
  * Thunk action to create a new patient document in Firestore.
  */
 export const createPatientAction =
-  (patientData: CreatePatientData) => async (dispatch: AppDispatch) => {
+  (patientData: CreatePatientData) => async (dispatch: AppDispatch, getState: () => RootState) => {
     try {
       dispatch(setPatientLoading(true));
       dispatch(setPatientError(null));
 
+      const { userData } = getState().user;
+      const adminId = userData?.adminId || (userData?.role === 'admin' ? userData.uid : null);
+
       await addDoc(collection(db, 'patients'), {
         ...patientData,
+        adminId: adminId, // Link patient to the clinic's admin
+        createdBy: userData?.uid,
         createdAt: new Date().toISOString(),
       });
 

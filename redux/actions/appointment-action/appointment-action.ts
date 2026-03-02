@@ -13,7 +13,7 @@ import {
   orderBy,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
-import { AppDispatch } from '@/redux/store';
+import { AppDispatch, RootState } from '@/redux/store';
 import {
   setAppointments,
   setCurrentAppointment,
@@ -30,21 +30,29 @@ import {
 
 /**
  * Thunk action to fetch appointments with optional doctor/patient/status filters.
+ * Now scoped by clinic Admin ID for multi-tenant support.
  */
 export const fetchAppointmentsAction =
   (filter: AppointmentFilter = {}) =>
-  async (dispatch: AppDispatch) => {
+  async (dispatch: AppDispatch, getState: () => RootState) => {
     try {
       dispatch(setAppointmentLoading(true));
       dispatch(setAppointmentError(null));
 
+      const { userData } = getState().user;
+      const adminId = userData?.adminId || (userData?.role === 'admin' ? userData.uid : null);
+
       let snap;
       try {
         let q = query(collection(db, 'appointments'), orderBy('scheduledAt', 'desc'));
+
         if (filter.doctorId) {
           q = query(collection(db, 'appointments'), where('doctorId', '==', filter.doctorId), orderBy('scheduledAt', 'desc'));
         } else if (filter.patientId) {
           q = query(collection(db, 'appointments'), where('patientId', '==', filter.patientId), orderBy('scheduledAt', 'desc'));
+        } else if (adminId) {
+          // If no specific filter, scope by clinic admin
+          q = query(collection(db, 'appointments'), where('adminId', '==', adminId), orderBy('scheduledAt', 'desc'));
         } else if (filter.status) {
           q = query(collection(db, 'appointments'), where('status', '==', filter.status), orderBy('scheduledAt', 'desc'));
         }
@@ -55,6 +63,8 @@ export const fetchAppointmentsAction =
           snap = await getDocs(query(collection(db, 'appointments'), where('doctorId', '==', filter.doctorId)));
         } else if (filter.patientId) {
           snap = await getDocs(query(collection(db, 'appointments'), where('patientId', '==', filter.patientId)));
+        } else if (adminId) {
+          snap = await getDocs(query(collection(db, 'appointments'), where('adminId', '==', adminId)));
         } else if (filter.status) {
           snap = await getDocs(query(collection(db, 'appointments'), where('status', '==', filter.status)));
         } else {
@@ -108,13 +118,17 @@ export const getAppointmentAction =
  * Thunk action to book a new appointment in Firestore.
  */
 export const createAppointmentAction =
-  (appointmentData: CreateAppointmentData) => async (dispatch: AppDispatch) => {
+  (appointmentData: CreateAppointmentData) => async (dispatch: AppDispatch, getState: () => RootState) => {
     try {
       dispatch(setAppointmentLoading(true));
       dispatch(setAppointmentError(null));
 
+      const { userData } = getState().user;
+      const adminId = userData?.adminId || (userData?.role === 'admin' ? userData.uid : null);
+
       await addDoc(collection(db, 'appointments'), {
         ...appointmentData,
+        adminId: adminId,
         status: 'pending',
         createdAt: new Date().toISOString(),
       });
