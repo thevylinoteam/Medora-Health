@@ -68,10 +68,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         display: "flex",
         height: "100vh",
         overflow: "hidden",
-        backgroundColor: "#f8fafc",
+        backgroundColor: "#020617",
       }}
     >
       <GlobalLoader />
+      {/* Background Subtle Gradient for Dashboard */}
+      <Box className="fixed inset-0 z-[-1] opacity-50">
+        <Box className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[120px]" />
+        <Box className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-cyan-600/5 rounded-full blur-[120px]" />
+      </Box>
+
       <Sidebar
         role={role}
         open={sidebarOpen}
@@ -90,18 +96,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Top Header */}
         <Paper
           component="header"
-          shadow="sm"
           p="md"
           radius={0}
           style={{
-            height: rem(70),
+            height: rem(74),
             zIndex: 30,
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            borderBottom: "1px solid #e2e8f0",
-            backgroundColor: "rgba(255, 255, 255, 0.8)",
-            backdropFilter: "blur(10px)",
+            backgroundColor: "rgba(15, 23, 42, 0.8)",
+            backdropFilter: "blur(20px)",
+            borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
           }}
         >
           <Group gap="lg">
@@ -111,13 +116,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               onClick={() => setSidebarOpen(!sidebarOpen)}
               hiddenFrom="md"
               size="lg"
+              className="hover:bg-white/5"
             >
-              <MenuIcon size={24} />
+              <MenuIcon size={24} className="text-white" />
             </ActionIcon>
 
             <Group gap="xs" hiddenFrom="md">
               <Stethoscope size={24} color="#06b6d4" />
-              <Text fw={800} size="lg" c="dark">
+              <Text fw={900} size="lg" className="text-white tracking-tighter">
                 ClinicAI
               </Text>
             </Group>
@@ -126,18 +132,20 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Group gap="xs" visibleFrom="md">
               <Badge
                 variant="dot"
-                color="cyan"
+                color="cyan.5"
                 size="lg"
                 p="md"
-                style={{
-                  backgroundColor: "rgba(6, 182, 212, 0.05)",
-                  border: "1px solid rgba(6, 182, 212, 0.1)",
-                  textTransform: "none",
-                  fontWeight: 600,
+                styles={{ 
+                  root: { 
+                    backgroundColor: "rgba(6, 182, 212, 0.05)", 
+                    border: "1px solid rgba(6, 182, 212, 0.2)",
+                    textTransform: "none",
+                  },
+                  label: { color: "#22d3ee", fontWeight: 800 }
                 }}
               >
                 <Group gap={6}>
-                  <ShieldCheck size={14} />
+                  <ShieldCheck size={16} />
                   <Text size="sm" span>
                     {roleLabels[role] || role}
                   </Text>
@@ -149,13 +157,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <Group gap="md">
             <Group gap={rem(8)} visibleFrom="sm">
               <Tooltip label="Search Records">
-                <ActionIcon variant="subtle" color="gray" size="lg" radius="md">
-                  <Search size={20} />
+                <ActionIcon variant="subtle" color="gray" size="lg" radius="md" className="hover:bg-white/5">
+                  <Search size={20} className="text-gray-400" />
                 </ActionIcon>
               </Tooltip>
               <Tooltip label="Notifications">
-                <ActionIcon variant="subtle" color="gray" size="lg" radius="md">
-                  <Bell size={20} />
+                <ActionIcon variant="subtle" color="gray" size="lg" radius="md" className="hover:bg-white/5">
+                  <Bell size={20} className="text-gray-400" />
                 </ActionIcon>
               </Tooltip>
             </Group>
@@ -164,37 +172,34 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               style={{
                 width: "1px",
                 height: "24px",
-                backgroundColor: "#e2e8f0",
+                backgroundColor: "rgba(255, 255, 255, 0.1)",
               }}
               visibleFrom="sm"
             />
 
-            <Menu shadow="md" width={220} radius="md" position="bottom-end">
+            <Menu shadow="xl" width={240} radius="lg" position="bottom-end" transitionProps={{ transition: 'pop-top-right' }}>
               <Menu.Target>
                 <UnstyledButton
-                  style={(theme: MantineTheme) => ({
-                    padding: `${rem(4)} ${rem(8)}`,
-                    borderRadius: theme.radius.md,
-                    transition: "background 0.2s ease",
-                    "&:hover": { backgroundColor: theme.colors.gray[0] },
-                  })}
+                  className="hover:bg-white/5 p-1 rounded-xl transition-all border border-white/5 pr-4"
+                  style={{
+                     padding: `${rem(4)} ${rem(12)}`,
+                  }}
                 >
                   <Group gap="sm">
                     <Avatar
                       color="cyan"
                       radius="md"
                       size="md"
-                      style={{
-                        boxShadow: "0 4px 10px -2px rgba(6, 182, 212, 0.3)",
-                      }}
+                      src={userData?.avatar}
+                      className="shadow-md"
                     >
                       {displayName[0].toUpperCase()}
                     </Avatar>
                     <Box visibleFrom="sm" style={{ textAlign: "left" }}>
-                      <Text size="sm" fw={700} c="dark" lh={1}>
+                      <Text size="sm" fw={800} c="white" lh={1}>
                         {displayName}
                       </Text>
-                      <Text size="xs" c="gray.6" mt={2} fw={500}>
+                      <Text size="xs" c="cyan.4" mt={2} fw={700} className="text-[10px] uppercase tracking-wider">
                         {roleLabels[role]}
                       </Text>
                     </Box>
@@ -202,22 +207,36 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </UnstyledButton>
               </Menu.Target>
 
-              <Menu.Dropdown p="xs">
-                <Menu.Label>Personal Account</Menu.Label>
-                <Menu.Item leftSection={<User size={16} />}>
+              <Menu.Dropdown 
+                p="xs"
+                style={{
+                  backgroundColor: "#0f172a",
+                  border: "1px solid rgba(255, 255, 255, 0.1)",
+                }}
+              >
+                <Menu.Label c="gray.5" fw={800} size="xs" className="uppercase tracking-widest">Personal Account</Menu.Label>
+                <Menu.Item 
+                  leftSection={<User size={16} />}
+                  className="text-gray-300 hover:bg-white/5 rounded-md"
+                  onClick={() => router.push("/profile")}
+                >
                   My Profile
                 </Menu.Item>
-                <Menu.Item leftSection={<Settings size={16} />}>
+                <Menu.Item 
+                  leftSection={<Settings size={16} />}
+                  className="text-gray-300 hover:bg-white/5 rounded-md"
+                >
                   Account Settings
                 </Menu.Item>
 
-                <Menu.Divider />
+                <Menu.Divider className="border-white/5" />
 
-                <Menu.Label>System</Menu.Label>
+                <Menu.Label c="gray.5" fw={800} size="xs" className="uppercase tracking-widest">System</Menu.Label>
                 <Menu.Item
                   color="red"
                   leftSection={<LogOut size={16} />}
                   onClick={handleLogout}
+                  className="hover:bg-red-500/10 rounded-md"
                 >
                   Sign Out
                 </Menu.Item>
@@ -238,7 +257,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             },
           }}
         >
-          {children}
+          <Box className="max-w-[1400px] mx-auto min-h-full">
+            {children}
+          </Box>
         </Box>
       </Box>
     </Box>

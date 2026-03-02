@@ -20,6 +20,7 @@ import {
   Transition,
   rem,
   MantineTheme,
+  Avatar,
 } from "@mantine/core";
 import {
   LayoutDashboard,
@@ -62,9 +63,16 @@ const NAV: Record<string, { label: string; icon: any; href: string }[]> = {
 
 const ROLE_CONFIG: Record<string, { color: string; label: string }> = {
   admin: { color: "red.6", label: "Administrator" },
-  doctor: { color: "cyan.6", label: "Doctor" },
-  receptionist: { color: "grape.6", label: "Receptionist" },
-  patient: { color: "teal.6", label: "Patient" },
+  doctor: { color: "cyan.6", label: "Medical Doctor" },
+  receptionist: { color: "grape.6", label: "Reception Staff" },
+  patient: { color: "teal.6", label: "Clinic Patient" },
+};
+
+const roleLabels: Record<string, string> = {
+  admin: "Administrator",
+  doctor: "Medical Doctor",
+  receptionist: "Reception Staff",
+  patient: "Clinic Patient",
 };
 
 interface SidebarProps {
@@ -120,29 +128,35 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
         style={(theme: MantineTheme) => ({
           display: "block",
           width: "100%",
-          padding: `${rem(10)} ${rem(12)}`,
-          borderRadius: theme.radius.md,
-          color: isActive ? theme.white : theme.colors.gray[5],
-          backgroundColor: isActive ? theme.colors.cyan[6] : "transparent",
-          transition: "all 0.2s ease",
+          padding: `${rem(12)} ${rem(16)}`,
+          borderRadius: "14px",
+          color: isActive ? "#ffffff" : "#94a3b8",
+          backgroundColor: isActive ? "rgba(6, 182, 212, 0.15)" : "transparent",
+          border: isActive ? "1px solid rgba(6, 182, 212, 0.3)" : "1px solid transparent",
+          transition: "all 0.3s cubic-bezier(0.4, 0, 0.2, 1)",
+          boxShadow: isActive ? "0 10px 15px -3px rgba(6, 182, 212, 0.2)" : "none",
 
           "&:hover": {
             backgroundColor: isActive
-              ? theme.colors.cyan[7]
-              : "rgba(255, 255, 255, 0.05)",
-            color: theme.white,
-            transform: "translateX(4px)",
+              ? "rgba(6, 182, 212, 0.2)"
+              : "rgba(255, 255, 255, 0.04)",
+            color: "#ffffff",
+            transform: "translateX(6px)",
           },
         })}
       >
         <Group justify="space-between" wrap="nowrap">
-          <Group gap="sm">
-            <item.icon size={20} strokeWidth={isActive ? 2.5 : 2} />
-            <Text size="sm" fw={isActive ? 600 : 500} c="inherit">
+          <Group gap="md">
+            <item.icon 
+              size={20} 
+              strokeWidth={isActive ? 2.5 : 2} 
+              className={isActive ? "text-cyan-400" : "text-gray-500"} 
+            />
+            <Text size="sm" fw={isActive ? 800 : 600} c="inherit" className="tracking-tight">
               {item.label}
             </Text>
           </Group>
-          {isActive && <ChevronRight size={14} />}
+          {isActive && <ChevronRight size={14} className="text-cyan-400" />}
         </Group>
       </UnstyledButton>
     );
@@ -161,68 +175,64 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
       <Box
         component="aside"
         className={[
-          // always visible on desktop, slide on mobile
-          "fixed top-0 left-0 z-50 transition-transform duration-300 ease-in-out",
+          "fixed top-0 left-0 z-50 transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)]",
           "md:static md:translate-x-0 md:block",
           open ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
         style={{
-          width: rem(280),
+          width: rem(290),
           height: "100vh",
-          backgroundColor: "#0a0f1e",
-          borderRight: "1px solid rgba(255, 255, 255, 0.05)",
+          backgroundColor: "#020617",
+          borderRight: "1px solid rgba(255, 255, 255, 0.08)",
           display: "flex",
           flexDirection: "column",
+          boxShadow: "20px 0 60px -15px rgba(0,0,0,0.5)",
         }}
       >
         {/* Header */}
-        <Box p="xl" pb="lg">
+        <Box p="xl" pb="30px">
           <Group gap="md">
-            <ThemeIcon
-              size={42}
-              radius="lg"
-              variant="gradient"
-              gradient={{ from: "cyan.5", to: "blue.6" }}
-              style={{ boxShadow: "0 8px 20px -5px rgba(6, 182, 212, 0.5)" }}
+            <Box
+              className="w-12 h-12 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-[14px] flex items-center justify-center shadow-2xl shadow-cyan-500/20 rotate-3"
             >
-              <Stethoscope size={24} />
-            </ThemeIcon>
+              <Stethoscope size={24} color="white" />
+            </Box>
             <Box>
               <Text
-                fw={800}
+                fw={900}
                 size="xl"
                 c="white"
-                style={{ letterSpacing: "-0.5px", lineHeight: 1 }}
+                className="tracking-tighter !leading-none"
+                style={{ fontSize: rem(22) }}
               >
                 ClinicAI
               </Text>
               <Text
                 size="xs"
-                c="gray.4"
-                fw={600}
+                c="cyan.5"
+                fw={800}
                 mt={4}
-                style={{ letterSpacing: "1px", textTransform: "uppercase" }}
+                className="uppercase tracking-[0.2em] opacity-80"
+                style={{ fontSize: rem(9) }}
               >
-                Health System
+                Medical Intelligence
               </Text>
             </Box>
           </Group>
         </Box>
 
-        <Divider mx="lg" color="rgba(255, 255, 255, 0.05)" />
-
         {/* Navigation */}
-        <ScrollArea flex={1} px="md" py="xl">
-          <Stack gap={4}>
+        <ScrollArea flex={1} px="xl" py="lg" scrollbars="y" type="hover">
+          <Stack gap={6}>
             <Text
               size="xs"
-              fw={700}
-              c="gray.5"
-              px="sm"
-              mb={8}
-              style={{ textTransform: "uppercase", letterSpacing: "1px" }}
+              fw={800}
+              c="gray.7"
+              px="md"
+              mb={12}
+              className="uppercase tracking-[0.15em] text-[10px]"
             >
-              Main Menu
+              System Access
             </Text>
             {links}
           </Stack>
@@ -230,69 +240,71 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
 
         {/* Footer */}
         <Box
-          p="lg"
+          p="xl"
           style={{
-            backgroundColor: "rgba(255, 255, 255, 0.02)",
+            backgroundColor: "rgba(15, 23, 42, 0.4)",
             borderTop: "1px solid rgba(255, 255, 255, 0.05)",
           }}
         >
-          <Group gap="sm" mb="md" wrap="nowrap">
-            <Box
-              style={(theme: MantineTheme) => ({
-                width: rem(42),
-                height: rem(42),
-                borderRadius: theme.radius.md,
-                backgroundColor: "rgba(255, 255, 255, 0.05)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                border: "1px solid rgba(255, 255, 255, 0.1)",
-              })}
-            >
-              <Text fw={700} c="white">
-                {initials}
-              </Text>
-            </Box>
-            <Box style={{ flex: 1, minWidth: 0 }}>
-              <Text size="sm" fw={600} c="white" truncate>
-                {displayName}
-              </Text>
-              <Badge
-                size="xs"
-                variant="filled"
-                color={roleInfo.color}
-                radius="sm"
-                style={{ textTransform: "capitalize" }}
+          <Box className="bg-white/[0.03] border border-white/5 p-4 rounded-2xl mb-6 shadow-sm">
+            <Group gap="sm" wrap="nowrap">
+              <Avatar
+                radius="xl"
+                size={42}
+                src={userData?.avatar}
+                styles={{
+                  root: { border: "2px solid rgba(6, 182, 212, 0.3)" }
+                }}
               >
-                {roleInfo.label}
-              </Badge>
-              {adminIdentifier && (
-                <Text size="10px" c="gray.6" mt={4} truncate title={`AdminID: ${adminIdentifier}`}>
-                  ID: {adminIdentifier.slice(0, 8)}...
+                {initials}
+              </Avatar>
+              <Box style={{ flex: 1, minWidth: 0 }}>
+                <Text size="sm" fw={800} c="white" truncate className="tracking-tight">
+                  {displayName}
                 </Text>
-              )}
-            </Box>
-          </Group>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <div className={`w-1.5 h-1.5 rounded-full ${role === 'admin' ? 'bg-red-500' : 'bg-cyan-500'} animate-pulse`} />
+                  <Text size="10px" fw={800} c="gray.5" className="uppercase tracking-widest">
+                    {roleLabels[role] || role}
+                  </Text>
+                </div>
+              </Box>
+            </Group>
+            {adminIdentifier && (
+              <Box className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between">
+                <Text size="10px" fw={700} c="cyan.6" className="uppercase tracking-wider">Access ID</Text>
+                <Text size="10px" fw={600} c="gray.6" className="font-mono">
+                  {adminIdentifier.slice(0, 4)}...{adminIdentifier.slice(-4)}
+                </Text>
+              </Box>
+            )}
+          </Box>
 
           <UnstyledButton
             onClick={handleLogout}
             style={(theme: MantineTheme) => ({
               display: "flex",
               alignItems: "center",
+              justifyContent: "center",
               gap: theme.spacing.sm,
               width: "100%",
-              padding: `${rem(8)} ${rem(12)}`,
-              borderRadius: theme.radius.md,
-              color: theme.colors.gray[6],
+              padding: rem(12),
+              borderRadius: "14px",
+              color: "#94a3b8",
+              backgroundColor: "rgba(255, 255, 255, 0.02)",
+              border: "1px solid rgba(255, 255, 255, 0.05)",
+              transition: "all 0.3s ease",
               "&:hover": {
-                backgroundColor: "rgba(239, 68, 68, 0.1)",
+                backgroundColor: "rgba(239, 68, 68, 0.08)",
+                borderColor: "rgba(239, 68, 68, 0.2)",
                 color: theme.colors.red[5],
+                transform: "translateY(-2px)",
               },
             })}
           >
-            <LogOut size={18} />
-            <Text size="sm" fw={600} c="inherit">
-              Sign Out
+            <LogOut size={16} />
+            <Text size="sm" fw={800} className="text-[11px] uppercase tracking-[0.1em]">
+              Terminate Session
             </Text>
           </UnstyledButton>
         </Box>

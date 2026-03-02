@@ -79,109 +79,152 @@ export default function AdminSignupPage() {
     <Box
       className="min-h-screen flex items-center justify-center p-4 py-12"
       style={{
-        background:
-          "radial-gradient(circle at center, #0a0f1e 0%, #050811 100%)",
-        position: "relative",
-        overflow: "hidden",
+        backgroundColor: "#020617",
       }}
     >
-      <Box className="absolute top-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/10 rounded-full blur-[120px] animate-pulse" />
-      <Box className="absolute bottom-[-10%] left-[-10%] w-[30%] h-[30%] bg-cyan-600/10 rounded-full blur-[100px]" />
+      {/* Background Image / Overlay */}
+      <Box 
+        className="absolute inset-0 z-0 opacity-20 bg-cover bg-center"
+        style={{ backgroundImage: "url('/assets/images/clinic-modern.jpg')" }}
+      />
+      <Box className="absolute inset-0 z-1 bg-gradient-to-br from-[#020617] via-[#020617]/95 to-blue-950/20" />
+
+      {/* Animated background elements */}
+      <Box className="absolute top-[5%] right-[-5%] w-[45%] h-[45%] bg-blue-500/10 rounded-full blur-[100px]" />
+      <Box className="absolute bottom-[5%] left-[-5%] w-[45%] h-[45%] bg-cyan-600/10 rounded-full blur-[100px]" />
 
       <Container size={560} className="relative z-10 w-full px-4">
         <Stack align="center" gap="xs" mb={30}>
-          <Box className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-cyan-500/20 -rotate-3">
+          <Box className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-cyan-500/20 rotate-3 transition-transform">
             <Stethoscope size={32} color="white" />
           </Box>
-          <Title order={1} size="h2" fw={900} className="text-white tracking-tight">
+          <Title order={1} size="h2" fw={900} className="text-white tracking-tighter text-3xl">
             ClinicAI
           </Title>
-          <Text c="gray.5" size="sm">
+          <Text c="gray.5" size="sm" fw={500} className="uppercase tracking-[0.2em]">
             Administrator Setup
           </Text>
         </Stack>
 
         <Alert
-          icon={<ShieldAlert size={16} />}
-          color="yellow"
-          variant="light"
-          mb="lg"
-          radius="md"
-          styles={{ root: { backgroundColor: "rgba(234,179,8,0.08)", border: "1px solid rgba(234,179,8,0.2)" }, message: { color: "#fde047" }, icon: { color: "#fde047" } }}
+          icon={<ShieldAlert size={20} />}
+          mb="xl"
+          radius={16}
+          styles={{ 
+            root: { 
+              backgroundColor: "rgba(234,179,8,0.04)", 
+              border: "1px solid rgba(234,179,8,0.2)",
+              backdropFilter: "blur(10px)"
+            },
+            message: { color: "#fef08a", fontWeight: 600, fontSize: "13px" },
+            icon: { color: "#fde047" } 
+          }}
         >
-          <Text size="sm" style={{ color: "#fde047" }} fw={500}>
-            This page is for official Clinic Administrators only.
-          </Text>
+          SECURITY NOTICE: This gateway is restricted to authorized Clinic Administrators for initial system deployment.
         </Alert>
 
         <Paper
-          radius="lg"
-          p={35}
+          radius={32}
+          p={45}
           style={{
-            backgroundColor: "rgba(255, 255, 255, 0.03)",
-            backdropFilter: "blur(20px)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+            backgroundColor: "rgba(15, 23, 42, 0.6)",
+            backdropFilter: "blur(40px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            boxShadow: "0 50px 100px -20px rgba(0, 0, 0, 0.7)",
           }}
         >
-          <Title order={2} size="h3" fw={700} mb={25} className="text-white">
-            Create Admin Account
+          <Title order={2} size="h3" fw={800} mb={30} className="text-white tracking-tight">
+            Provision Admin Identity
           </Title>
 
           <form onSubmit={form.onSubmit(handleSubmit)}>
-            <Stack gap="md">
+            <Stack gap="lg">
               <TextInput
-                label={<Text c="gray.4" size="sm" fw={500}>Full Name</Text>}
-                placeholder="Admin Name"
+                label={<Text c="gray.4" size="sm" fw={600}>Admin Full Name</Text>}
+                placeholder="Clinic Director Name"
                 required
                 size="md"
-                styles={{ input: { backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" } }}
+                styles={{ 
+                  input: { 
+                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
+                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                    height: "54px",
+                    borderRadius: "16px",
+                    color: "white" 
+                  } 
+                }}
                 {...form.getInputProps("name")}
               />
               <TextInput
-                label={<Text c="gray.4" size="sm" fw={500}>Email Address</Text>}
+                label={<Text c="gray.4" size="sm" fw={600}>Official Email</Text>}
                 placeholder="admin@clinic.com"
                 required
                 size="md"
-                styles={{ input: { backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" } }}
+                styles={{ 
+                  input: { 
+                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
+                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                    height: "54px",
+                    borderRadius: "16px",
+                    color: "white" 
+                  } 
+                }}
                 {...form.getInputProps("email")}
               />
               <PasswordInput
-                label={<Text c="gray.4" size="sm" fw={500}>Password</Text>}
-                placeholder="Min. 6 characters"
+                label={<Text c="gray.4" size="sm" fw={600}>System Password</Text>}
+                placeholder="••••••••"
                 required
                 size="md"
-                styles={{ input: { backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }, innerInput: { color: "white" } }}
+                styles={{ 
+                  input: { 
+                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
+                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                    height: "54px",
+                    borderRadius: "16px",
+                    color: "white" 
+                  }, 
+                  innerInput: { color: "white" } 
+                }}
                 {...form.getInputProps("password")}
               />
               <PasswordInput
-                label={<Text c="gray.4" size="sm" fw={500}>Confirm Password</Text>}
-                placeholder="Repeat password"
+                label={<Text c="gray.4" size="sm" fw={600}>Confirm System Password</Text>}
+                placeholder="••••••••"
                 required
                 size="md"
-                styles={{ input: { backgroundColor: "rgba(255, 255, 255, 0.05)", border: "1px solid rgba(255, 255, 255, 0.1)", color: "white" }, innerInput: { color: "white" } }}
+                styles={{ 
+                  input: { 
+                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
+                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                    height: "54px",
+                    borderRadius: "16px",
+                    color: "white" 
+                  }, 
+                  innerInput: { color: "white" } 
+                }}
                 {...form.getInputProps("confirmPassword")}
               />
               <Button
                 type="submit"
                 fullWidth
                 size="lg"
-                radius="md"
+                radius="xl"
                 variant="gradient"
-                gradient={{ from: "cyan.5", to: "blue.6" }}
+                gradient={{ from: "cyan.4", to: "blue.7" }}
                 loading={loading}
                 leftSection={<UserPlus size={18} />}
-                className="mt-4 shadow-lg shadow-cyan-500/20"
+                className="mt-6 h-[54px] shadow-2xl shadow-cyan-500/30 hover:scale-[1.01] active:scale-[0.99] transition-all"
               >
-                Create Admin Account
+                Deploy Admin Profile
               </Button>
             </Stack>
           </form>
 
-          <Text ta="center" mt="xl" size="sm" c="gray.5">
-            Already have an account?{" "}
-            <Anchor component={Link} href="/login" fw={700} c="cyan.4">
-              Sign In
+          <Text ta="center" mt="xl" size="sm" c="gray.5" fw={500}>
+            Registered already?{" "}
+            <Anchor component={Link} href="/login" fw={800} c="cyan.4" className="hover:underline">
+              Authenticate
             </Anchor>
           </Text>
         </Paper>

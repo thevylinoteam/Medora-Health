@@ -96,44 +96,49 @@ export default function LoginPage() {
 
   return (
     <Box
-      className="min-h-screen flex items-center justify-center p-4"
+      className="min-h-screen flex items-center justify-center p-4 relative overflow-hidden"
       style={{
-        background:
-          "radial-gradient(circle at center, #0a0f1e 0%, #050811 100%)",
-        position: "relative",
-        overflow: "hidden",
+        background: "#020617",
       }}
     >
-      {/* Animated background elements */}
-      <Box className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-cyan-500/10 rounded-full blur-[120px] animate-pulse" />
-      <Box className="absolute bottom-[-10%] right-[-10%] w-[30%] h-[30%] bg-blue-600/10 rounded-full blur-[100px]" />
+      {/* Background Image / Overlay */}
+      <Box 
+        className="absolute inset-0 z-0 opacity-20 bg-cover bg-center"
+        style={{ backgroundImage: "url('/assets/images/clinic-modern.jpg')" }}
+      />
+      <Box className="absolute inset-0 z-1 bg-gradient-to-br from-[#020617] via-[#020617]/90 to-cyan-900/20" />
 
-      <Container size={600} className="relative z-10 w-full px-4">
-        <Stack align="center" gap="xs" mb={30}>
-          <Box className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-xl shadow-cyan-500/20 rotate-3">
-            <Stethoscope size={32} color="white" />
+      {/* Animated background elements */}
+      <Box className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] bg-cyan-500/10 rounded-full blur-[120px] animate-pulse" />
+      <Box className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-600/10 rounded-full blur-[100px]" />
+
+      <Container size={500} className="relative z-10 w-full px-4 py-10">
+        <Stack align="center" gap="xs" mb={40}>
+          <Box className="w-14 h-14 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-cyan-500/20 rotate-3 hover:rotate-0 transition-transform cursor-pointer">
+            <Stethoscope size={28} color="white" />
           </Box>
           <Title
             order={1}
             size="h2"
             fw={900}
-            className="text-white tracking-tight"
+            className="text-white tracking-tighter text-3xl"
           >
             ClinicAI
           </Title>
-          <Text c="gray.5" size="sm">
-            Intelligent Clinic Management
+          <Text c="gray.5" size="sm" fw={500}>
+            The Next Generation Health Portal
           </Text>
         </Stack>
 
         <Paper
-          radius="lg"
-          p={35}
+          radius={32}
+          p={45}
+          className="group"
           style={{
-            backgroundColor: "rgba(255, 255, 255, 0.03)",
-            backdropFilter: "blur(20px)",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.5)",
+            backgroundColor: "rgba(15, 23, 42, 0.6)",
+            backdropFilter: "blur(40px)",
+            border: "1px solid rgba(255, 255, 255, 0.08)",
+            boxShadow: "0 50px 100px -20px rgba(0, 0, 0, 0.7)",
           }}
         >
           {!showForgot ? (
@@ -141,11 +146,11 @@ export default function LoginPage() {
               <Title
                 order={2}
                 size="h3"
-                fw={700}
-                mb={25}
-                className="text-white"
+                fw={800}
+                mb={30}
+                className="text-white tracking-tight text-2xl"
               >
-                Sign In
+                Welcome Back
               </Title>
 
               {error && (
@@ -168,7 +173,7 @@ export default function LoginPage() {
                 <Stack gap="md">
                   <TextInput
                     label={
-                      <Text c="gray.4" size="sm" fw={500}>
+                      <Text c="gray.4" size="sm" fw={600}>
                         Email Address
                       </Text>
                     }
@@ -177,10 +182,12 @@ export default function LoginPage() {
                     size="md"
                     styles={{
                       input: {
-                        backgroundColor: "rgba(255, 255, 255, 0.05)",
+                        backgroundColor: "rgba(255, 255, 255, 0.04)",
                         border: "1px solid rgba(255, 255, 255, 0.1)",
+                        height: "54px",
+                        borderRadius: "16px",
                         color: "white",
-                        "&:focus": { borderColor: "#06b6d4" },
+                        "&:focus": { borderColor: "#06b6d4", backgroundColor: "rgba(255,255,255,0.08)" },
                       },
                     }}
                     {...form.getInputProps("email")}
@@ -189,21 +196,24 @@ export default function LoginPage() {
                   <Stack gap={5}>
                     <PasswordInput
                       label={
-                        <Text c="gray.4" size="sm" fw={500}>
+                        <Text c="gray.4" size="sm" fw={600}>
                           Password
                         </Text>
                       }
-                      placeholder="Enter your password"
+                      placeholder="••••••••"
                       required
                       size="md"
                       styles={{
                         input: {
-                          backgroundColor: "rgba(255, 255, 255, 0.05)",
+                          backgroundColor: "rgba(255, 255, 255, 0.04)",
                           border: "1px solid rgba(255, 255, 255, 0.1)",
+                          height: "54px",
+                          borderRadius: "16px",
                           color: "white",
-                          "&:focus": { borderColor: "#06b6d4" },
+                          "&:focus": { borderColor: "#06b6d4", backgroundColor: "rgba(255,255,255,0.08)" },
                         },
                         innerInput: { color: "white" },
+                        visibilityToggle: { color: "gray" },
                       }}
                       {...form.getInputProps("password")}
                     />
@@ -212,9 +222,10 @@ export default function LoginPage() {
                         component="button"
                         type="button"
                         size="xs"
-                        fw={600}
+                        fw={700}
                         c="cyan.4"
                         onClick={() => setShowForgot(true)}
+                        className="hover:text-cyan-300 transition-colors uppercase tracking-wider"
                       >
                         Forgot password?
                       </Anchor>
@@ -225,14 +236,14 @@ export default function LoginPage() {
                     type="submit"
                     fullWidth
                     size="lg"
-                    radius="md"
+                    radius="xl"
                     variant="gradient"
-                    gradient={{ from: "cyan.5", to: "blue.6" }}
+                    gradient={{ from: "cyan.4", to: "blue.7" }}
                     loading={loading}
                     leftSection={<LogIn size={18} />}
-                    className="mt-4 shadow-lg shadow-cyan-500/20"
+                    className="mt-6 h-[54px] shadow-2xl shadow-cyan-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   >
-                    Enter System
+                    Authenticate
                   </Button>
                 </Stack>
               </form>
@@ -242,24 +253,19 @@ export default function LoginPage() {
                 labelPosition="center"
                 my="xl"
                 styles={{
-                  label: { color: "rgba(255, 255, 255, 0.3)" },
+                  label: { color: "rgba(255, 255, 255, 0.2)", fontSize: "10px", fontWeight: 700 },
                 }}
               />
 
               <Button
                 variant="outline"
-                c="gray.4"
+                c="white"
                 fullWidth
-                size="md"
-                radius="md"
+                size="lg"
+                radius="xl"
                 onClick={handleGoogle}
                 disabled={loading}
-                styles={{
-                  root: {
-                    border: "1px solid rgba(255, 255, 255, 0.1)",
-                    "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.05)" },
-                  },
-                }}
+                className="h-[54px] border-white/10 hover:bg-white/5 transition-all"
                 leftSection={
                   <Box className="w-5 h-5 flex items-center">
                     <svg viewBox="0 0 24 24">
@@ -283,75 +289,70 @@ export default function LoginPage() {
                   </Box>
                 }
               >
-                Continue with Google
+                Sign in with Google
               </Button>
 
-              <Text ta="center" mt="xl" size="sm" c="gray.5">
+              <Text ta="center" mt="xl" size="sm" c="gray.5" fw={500}>
                 New to ClinicAI?{" "}
-                <Anchor component={Link} href="/signup" fw={700} c="cyan.4">
-                  Register Account
+                <Anchor component={Link} href="/signup" fw={800} c="cyan.4" className="hover:underline">
+                  Create Identity
                 </Anchor>
               </Text>
             </>
           ) : (
-            <Stack>
+            <Stack gap="xl">
               <Anchor
                 component="button"
-                size="sm"
-                c="gray.5"
+                size="xs"
+                fw={800}
+                c="cyan.4"
                 onClick={() => {
                   setShowForgot(false);
                   setResetSent(false);
                 }}
-                className="flex items-center gap-1 self-start hover:text-white transition"
+                className="flex items-center gap-2 self-start hover:text-cyan-300 transition uppercase tracking-widest"
               >
-                <ChevronLeft size={16} /> <div>Back to Sign in</div>
+                <ChevronLeft size={16} /> <div>Go Back</div>
               </Anchor>
               <Title
                 order={2}
                 size="h3"
-                fw={700}
-                mt="lg"
-                className="text-white"
+                fw={800}
+                className="text-white tracking-tight"
               >
-                Reset Password
+                Recovery
               </Title>
-              <Text size="sm" c="gray.5">
-                Enter your email and we'll send a recovery link.
+              <Text size="sm" c="gray.5" fw={500}>
+                Enter account email to receive a secure reset token.
               </Text>
 
               {resetSent ? (
-                <Text
-                  ta="center"
-                  py="xl"
-                  size="sm"
+                <Box
+                  className="p-6 rounded-2xl animate-fade-in"
                   style={{
-                    backgroundColor: "rgba(34, 197, 94, 0.1)",
+                    backgroundColor: "rgba(34, 197, 94, 0.08)",
                     border: "1px solid rgba(34, 197, 94, 0.2)",
-                    borderRadius: "8px",
-                    color: "#4ade80",
                   }}
                 >
-                  ✅ Recovery email sent! Check your inbox.
-                </Text>
+                  <Text ta="center" size="sm" fw={700} c="green.4">
+                    ✅ Reset instructions dispatched!
+                  </Text>
+                </Box>
               ) : (
                 <form onSubmit={forgotForm.onSubmit(handleForgot)}>
-                  <Stack gap="md">
+                  <Stack gap="lg">
                     <TextInput
-                      label={
-                        <Text c="gray.4" size="sm" fw={500}>
-                          Email Address
-                        </Text>
-                      }
+                      label={<Text c="gray.4" size="sm" fw={600}>Email Address</Text>}
                       placeholder="your@email.com"
                       required
                       size="md"
                       styles={{
                         input: {
-                          backgroundColor: "rgba(255, 255, 255, 0.05)",
+                          backgroundColor: "rgba(255, 255, 255, 0.04)",
                           border: "1px solid rgba(255, 255, 255, 0.1)",
+                          height: "54px",
+                          borderRadius: "16px",
                           color: "white",
-                          "&:focus": { borderColor: "#06b6d4" },
                         },
                       }}
                       {...forgotForm.getInputProps("email")}
@@ -360,13 +361,14 @@ export default function LoginPage() {
                       type="submit"
                       fullWidth
                       size="lg"
-                      radius="md"
-                      color="cyan"
+                      radius="xl"
+                      variant="gradient"
+                      gradient={{ from: "cyan.4", to: "blue.7" }}
                       loading={loading}
                       leftSection={<Mail size={18} />}
-                      className="mt-4"
+                      className="h-[54px] shadow-xl shadow-cyan-500/20"
                     >
-                      Send Reset Link
+                      Authorize Reset
                     </Button>
                   </Stack>
                 </form>
