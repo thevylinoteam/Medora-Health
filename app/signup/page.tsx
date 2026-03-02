@@ -70,8 +70,8 @@ export default function SignupPage() {
       await dispatch(signupUserAction({ ...signupData, role: "admin" }));
       toast.success("Admin account created! Welcome to ClinicAI!");
       router.push("/dashboard");
-    } catch (err) {
-      toast.error("Signup failed. Please try again.");
+    } catch (err: any) {
+      toast.error(err.message || "Signup failed. Please try again.");
     }
   };
 

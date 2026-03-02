@@ -5,7 +5,7 @@ import store from './store';
 import { useEffect } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import { auth } from '@/lib/firebase';
-import { loginUser, logoutUser } from '@/redux/reducers/auth-reducer/auth-reducer';
+import { loginUser, logoutUser, setAuthInitialized } from '@/redux/reducers/auth-reducer/auth-reducer';
 import { clearUser } from '@/redux/reducers/user-reducer/user-reducer';
 import { fetchUserDataAction } from '@/redux/actions/user-action/user-action';
 import { AppDispatch } from './store';
@@ -31,6 +31,8 @@ function AuthStateListener() {
         dispatch(logoutUser());
         dispatch(clearUser());
       }
+      // Mark auth check as complete (fires on both logged-in and logged-out)
+      dispatch(setAuthInitialized());
     });
 
     return () => unsubscribe();

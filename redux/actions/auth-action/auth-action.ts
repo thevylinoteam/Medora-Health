@@ -39,7 +39,12 @@ export const signupUserAction =
       });
 
       const token = await user.getIdToken();
-      Cookies.set('clinic-auth-token', token, { expires: 7, secure: true });
+      Cookies.set('clinic-auth-token', token, { 
+        expires: 7, 
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+      });
 
       dispatch(loginUser({ uid: user.uid, email: user.email, displayName: user.displayName }));
       await dispatch(fetchUserDataAction(user.uid));
@@ -71,7 +76,12 @@ export const loginUserAction =
       const user = await login(credentials.email, credentials.password);
 
       const token = await user.getIdToken();
-      Cookies.set('clinic-auth-token', token, { expires: 7, secure: true });
+      Cookies.set('clinic-auth-token', token, { 
+        expires: 7, 
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+      });
 
       dispatch(loginUser({ uid: user.uid, email: user.email, displayName: user.displayName }));
       await dispatch(fetchUserDataAction(user.uid));
@@ -120,7 +130,12 @@ export const googleSignInAction = () => async (dispatch: AppDispatch) => {
     const user = await signInWithGoogle();
 
     const token = await user.getIdToken();
-    Cookies.set('clinic-auth-token', token, { expires: 7, secure: true });
+    Cookies.set('clinic-auth-token', token, { 
+      expires: 7, 
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'lax',
+      path: '/'
+    });
 
     dispatch(loginUser({ uid: user.uid, email: user.email, displayName: user.displayName }));
     await dispatch(fetchUserDataAction(user.uid));

@@ -9,11 +9,15 @@ export default function useRequireAuth(requiredRoles: string[] = []) {
   const isAuthenticated = useSelector(
     (state: RootState) => state.auth.isAuthenticated,
   );
+  const authInitialized = useSelector(
+    (state: RootState) => state.auth.authInitialized,
+  );
   const authLoading = useSelector((state: RootState) => state.auth.loading);
   const userRole = useSelector((state: RootState) => state.user.userData?.role);
   const userLoading = useSelector((state: RootState) => state.user.loading);
 
-  const loading = authLoading || userLoading;
+  // Wait for: (1) Firebase auth initial check, AND (2) any async loading to finish
+  const loading = !authInitialized || authLoading || userLoading;
 
   useEffect(() => {
     if (loading) return;

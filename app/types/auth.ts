@@ -8,6 +8,7 @@ export interface AuthUser {
 
 export interface AuthState {
   isAuthenticated: boolean;
+  authInitialized: boolean;
   loginData: AuthUser | null;
   userEmail: string | null;
   loading: boolean;

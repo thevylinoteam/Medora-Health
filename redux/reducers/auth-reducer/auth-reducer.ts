@@ -5,6 +5,7 @@ import { AuthState, AuthUser } from '@/app/types/auth';
 
 const initialState: AuthState = {
   isAuthenticated: false,
+  authInitialized: false,
   loginData: null,
   userEmail: null,
   loading: false,
@@ -15,9 +16,14 @@ const authSlice = createSlice({
   name: 'auth',
   initialState,
   reducers: {
+    /** Mark that the initial Firebase auth check is complete */
+    setAuthInitialized: (state) => {
+      state.authInitialized = true;
+    },
     /** Set auth user after successful login/signup/google sign-in */
     loginUser: (state, action: PayloadAction<AuthUser>) => {
       state.isAuthenticated = true;
+      state.authInitialized = true;
       state.loginData = action.payload;
       state.loading = false;
       state.error = null;
@@ -25,6 +31,7 @@ const authSlice = createSlice({
     /** Clear auth state on logout */
     logoutUser: (state) => {
       state.isAuthenticated = false;
+      state.authInitialized = true; // keep initialized so pages don't get stuck
       state.loginData = null;
       state.loading = false;
       state.error = null;
@@ -55,6 +62,7 @@ export const {
   setAuthLoading,
   setAuthError,
   clearAuthError,
+  setAuthInitialized,
 } = authSlice.actions;
 
 export default authSlice.reducer;

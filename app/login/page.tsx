@@ -69,8 +69,8 @@ export default function LoginPage() {
       await dispatch(loginUserAction(values));
       toast.success("Welcome back! Redirecting...");
       router.push("/dashboard");
-    } catch (err) {
-      toast.error("Login failed. Check your credentials.");
+    } catch (err: any) {
+      toast.error(err.message || "Login failed. Check your credentials.");
     }
   };
 
@@ -79,8 +79,8 @@ export default function LoginPage() {
       await dispatch(googleSignInAction());
       toast.success("Signed in with Google!");
       router.push("/dashboard");
-    } catch (err) {
-      toast.error("Google sign-in failed. Please try again.");
+    } catch (err: any) {
+      toast.error(err.message || "Google sign-in failed. Please try again.");
     }
   };
 

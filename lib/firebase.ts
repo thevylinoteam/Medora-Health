@@ -20,11 +20,16 @@ const firebaseConfig = {
 let app: ReturnType<typeof initializeApp>;
 if (getApps().length > 0) {
   app = getApps()[0];
-} else if (firebaseConfig.apiKey && firebaseConfig.projectId) {
+} else if (firebaseConfig.apiKey && firebaseConfig.apiKey !== 'placeholder') {
   app = initializeApp(firebaseConfig);
 } else {
   // Fallback for SSR/build when env vars are not yet available
-  app = initializeApp({ projectId: 'placeholder', apiKey: 'placeholder', appId: 'placeholder' });
+  app = initializeApp({
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || 'placeholder',
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY || 'placeholder',
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID || 'placeholder',
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || 'placeholder',
+  });
 }
 
 export const auth = getAuth(app);

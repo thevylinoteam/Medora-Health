@@ -12,10 +12,14 @@ const theme = createTheme({
   colors: {},
   components: {
     Text: {
-      defaultProps: { c: "#111827" },
+      styles: {
+        root: { color: "inherit" },
+      },
     },
     Title: {
-      defaultProps: { c: "#111827" },
+      styles: {
+        root: { color: "inherit" },
+      },
     },
     TextInput: {
       styles: {
