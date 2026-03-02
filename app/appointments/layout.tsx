@@ -1,5 +1,8 @@
-import AppShell from '@/components/AppShell';
-
-export default function AppointmentsLayout({ children }: { children: React.ReactNode }) {
-  return <AppShell>{children}</AppShell>;
+"use client";
+export default function AppointmentsLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <>{children}</>;
 }

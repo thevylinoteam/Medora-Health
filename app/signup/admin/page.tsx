@@ -2,9 +2,7 @@
 
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  signupUserAction,
-} from "@/redux/actions/auth-action/auth-action";
+import { signupUserAction } from "@/redux/actions/auth-action/auth-action";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { AppDispatch, RootState } from "@/redux/store";
@@ -83,7 +81,7 @@ export default function AdminSignupPage() {
       }}
     >
       {/* Background Image / Overlay */}
-      <Box 
+      <Box
         className="absolute inset-0 z-0 opacity-20 bg-cover bg-center"
         style={{ backgroundImage: "url('/assets/images/clinic-modern.jpg')" }}
       />
@@ -98,10 +96,20 @@ export default function AdminSignupPage() {
           <Box className="w-16 h-16 bg-gradient-to-br from-cyan-400 to-blue-600 rounded-2xl flex items-center justify-center shadow-2xl shadow-cyan-500/20 rotate-3 transition-transform">
             <Stethoscope size={32} color="white" />
           </Box>
-          <Title order={1} size="h2" fw={900} className="text-white tracking-tighter text-3xl">
+          <Title
+            order={1}
+            size="h2"
+            fw={900}
+            className="text-white tracking-tighter text-3xl"
+          >
             ClinicAI
           </Title>
-          <Text c="gray.5" size="sm" fw={500} className="uppercase tracking-[0.2em]">
+          <Text
+            c="gray.5"
+            size="sm"
+            fw={500}
+            className="uppercase tracking-[0.2em]"
+          >
             Administrator Setup
           </Text>
         </Stack>
@@ -110,17 +118,18 @@ export default function AdminSignupPage() {
           icon={<ShieldAlert size={20} />}
           mb="xl"
           radius={16}
-          styles={{ 
-            root: { 
-              backgroundColor: "rgba(234,179,8,0.04)", 
+          styles={{
+            root: {
+              backgroundColor: "rgba(234,179,8,0.04)",
               border: "1px solid rgba(234,179,8,0.2)",
-              backdropFilter: "blur(10px)"
+              backdropFilter: "blur(10px)",
             },
             message: { color: "#fef08a", fontWeight: 600, fontSize: "13px" },
-            icon: { color: "#fde047" } 
+            icon: { color: "#fde047" },
           }}
         >
-          SECURITY NOTICE: This gateway is restricted to authorized Clinic Administrators for initial system deployment.
+          SECURITY NOTICE: This gateway is restricted to authorized Clinic
+          Administrators for initial system deployment.
         </Alert>
 
         <Paper
@@ -133,75 +142,97 @@ export default function AdminSignupPage() {
             boxShadow: "0 50px 100px -20px rgba(0, 0, 0, 0.7)",
           }}
         >
-          <Title order={2} size="h3" fw={800} mb={30} className="text-white tracking-tight">
+          <Title
+            order={2}
+            size="h3"
+            fw={800}
+            mb={30}
+            className="text-white tracking-tight"
+          >
             Provision Admin Identity
           </Title>
 
           <form onSubmit={form.onSubmit(handleSubmit)}>
             <Stack gap="lg">
               <TextInput
-                label={<Text c="gray.4" size="sm" fw={600}>Admin Full Name</Text>}
+                label={
+                  <Text c="gray.4" size="sm" fw={600}>
+                    Admin Full Name
+                  </Text>
+                }
                 placeholder="Clinic Director Name"
                 required
                 size="md"
-                styles={{ 
-                  input: { 
-                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
-                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                styles={{
+                  input: {
+                    backgroundColor: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
                     height: "54px",
                     borderRadius: "16px",
-                    color: "white" 
-                  } 
+                    color: "white",
+                  },
                 }}
                 {...form.getInputProps("name")}
               />
               <TextInput
-                label={<Text c="gray.4" size="sm" fw={600}>Official Email</Text>}
+                label={
+                  <Text c="gray.4" size="sm" fw={600}>
+                    Official Email
+                  </Text>
+                }
                 placeholder="admin@clinic.com"
                 required
                 size="md"
-                styles={{ 
-                  input: { 
-                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
-                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                styles={{
+                  input: {
+                    backgroundColor: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
                     height: "54px",
                     borderRadius: "16px",
-                    color: "white" 
-                  } 
+                    color: "white",
+                  },
                 }}
                 {...form.getInputProps("email")}
               />
               <PasswordInput
-                label={<Text c="gray.4" size="sm" fw={600}>System Password</Text>}
+                label={
+                  <Text c="gray.4" size="sm" fw={600}>
+                    System Password
+                  </Text>
+                }
                 placeholder="••••••••"
                 required
                 size="md"
-                styles={{ 
-                  input: { 
-                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
-                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                styles={{
+                  input: {
+                    backgroundColor: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
                     height: "54px",
                     borderRadius: "16px",
-                    color: "white" 
-                  }, 
-                  innerInput: { color: "white" } 
+                    color: "white",
+                  },
+                  innerInput: { color: "white" },
                 }}
                 {...form.getInputProps("password")}
               />
               <PasswordInput
-                label={<Text c="gray.4" size="sm" fw={600}>Confirm System Password</Text>}
+                label={
+                  <Text c="gray.4" size="sm" fw={600}>
+                    Confirm System Password
+                  </Text>
+                }
                 placeholder="••••••••"
                 required
                 size="md"
-                styles={{ 
-                  input: { 
-                    backgroundColor: "rgba(255, 255, 255, 0.04)", 
-                    border: "1px solid rgba(255, 255, 255, 0.1)", 
+                styles={{
+                  input: {
+                    backgroundColor: "rgba(255, 255, 255, 0.04)",
+                    border: "1px solid rgba(255, 255, 255, 0.1)",
                     height: "54px",
                     borderRadius: "16px",
-                    color: "white" 
-                  }, 
-                  innerInput: { color: "white" } 
+                    color: "white",
+                  },
+                  innerInput: { color: "white" },
                 }}
                 {...form.getInputProps("confirmPassword")}
               />
@@ -223,7 +254,13 @@ export default function AdminSignupPage() {
 
           <Text ta="center" mt="xl" size="sm" c="gray.5" fw={500}>
             Registered already?{" "}
-            <Anchor component={Link} href="/login" fw={800} c="cyan.4" className="hover:underline">
+            <Anchor
+              component={Link}
+              href="/login"
+              fw={800}
+              c="cyan.4"
+              className="hover:underline"
+            >
               Authenticate
             </Anchor>
           </Text>

@@ -118,7 +118,7 @@ export default function Sidebar({ role, open, onClose }: SidebarProps) {
   const links = navItems.map((item) => {
     const isActive =
       pathname === item.href ||
-      (item.href !== "/dashboard" && pathname.startsWith(item.href));
+      (item.href !== "/dashboard" && typeof pathname === 'string' && pathname.startsWith(item.href));
     return (
       <UnstyledButton
         key={item.label}

@@ -6,29 +6,68 @@ import { fetchPatientsAction } from '@/redux/actions/patient-action/patient-acti
 import { fetchAppointmentsAction } from '@/redux/actions/appointment-action/appointment-action';
 import type { AppDispatch, RootState } from "@/redux/store";
 import Link from "next/link";
+import { 
+  Title, 
+  Text, 
+  SimpleGrid, 
+  Paper, 
+  Group, 
+  Box, 
+  Table, 
+  Badge, 
+  ThemeIcon,
+  Stack,
+  Button
+} from "@mantine/core";
+import { 
+  Users, 
+  Calendar, 
+  Clock, 
+  CheckCircle, 
+  ArrowUpRight, 
+  UserPlus,
+  LayoutDashboard
+} from "lucide-react";
 
 const StatCard = ({
-  icon,
+  icon: Icon,
   label,
   value,
   color,
+  trend
 }: {
-  icon: string;
+  icon: any;
   label: string;
   value: number;
   color: string;
+  trend?: string;
 }) => (
-  <div className="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4 shadow-sm">
-    <div
-      className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl ${color}`}
-    >
-      {icon}
-    </div>
-    <div>
-      <div className="text-sm text-gray-500">{label}</div>
-      <div className="text-2xl font-bold text-gray-900">{value}</div>
-    </div>
-  </div>
+  <Paper 
+    p="xl" 
+    radius="lg" 
+    className="bg-[#0f172a]/40 border border-white/10 backdrop-blur-md hover:border-cyan-500/30 transition-all group"
+  >
+    <Group justify="space-between" mb="xs">
+      <ThemeIcon 
+        size={52} 
+        radius="md" 
+        variant="light" 
+        color={color}
+        className="group-hover:scale-110 transition-transform"
+      >
+        <Icon size={26} />
+      </ThemeIcon>
+      {trend && (
+        <Badge variant="dot" color="green" size="sm" className="bg-green-500/10 border-green-500/20">
+          {trend}
+        </Badge>
+      )}
+    </Group>
+    <Stack gap={2}>
+      <Text size="xs" fw={700} c="gray.5" className="uppercase tracking-widest">{label}</Text>
+      <Title order={2} className="text-3xl font-black text-white">{value}</Title>
+    </Stack>
+  </Paper>
 );
 
 export default function AdminDashboard() {
@@ -43,142 +82,165 @@ export default function AdminDashboard() {
     dispatch(fetchAppointmentsAction());
   }, [dispatch]);
 
-  const pending = appointments.filter(
-    (a: any) => a.status === "pending",
-  ).length;
+  const pendingCount = appointments.filter((a: any) => a.status === "pending").length;
+  const completedCount = appointments.filter((a: any) => a.status === "completed").length;
 
   return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900">Admin Dashboard</h1>
-        <p className="text-gray-500 text-sm mt-1">System overview</p>
-      </div>
+    <Box className="p-2 md:p-6 min-h-screen">
+      {/* Header Section */}
+      <Group justify="space-between" mb={40} align="flex-end">
+        <Stack gap={4}>
+          <Group gap="xs">
+            <LayoutDashboard className="text-cyan-400" size={20} />
+            <Text fw={700} size="xs" c="cyan.4" className="uppercase tracking-[0.2em]">Management Portal</Text>
+          </Group>
+          <Title order={1} className="text-4xl font-black text-white tracking-tight">System Overview</Title>
+        </Stack>
+        
+        <Group>
+          <Link href="/patients/create">
+            <Button 
+              leftSection={<UserPlus size={18} />} 
+              variant="gradient" 
+              gradient={{ from: 'cyan.5', to: 'blue.7' }}
+              radius="md"
+              className="shadow-lg shadow-cyan-500/20"
+            >
+              Add Patient
+            </Button>
+          </Link>
+        </Group>
+      </Group>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      {/* Stats Grid */}
+      <SimpleGrid cols={{ base: 1, sm: 2, lg: 4 }} spacing="lg" mb={40}>
         <StatCard
-          icon="👥"
+          icon={Users}
           label="Total Patients"
           value={patients.length}
-          color="bg-blue-50 text-blue-600"
+          color="blue"
+          trend="+12% increase"
         />
         <StatCard
-          icon="📅"
-          label="Total Appointments"
+          icon={Calendar}
+          label="Appointments"
           value={appointments.length}
-          color="bg-green-50 text-green-600"
+          color="cyan"
+          trend="Today's high"
         />
         <StatCard
-          icon="⏳"
+          icon={Clock}
           label="Pending"
-          value={pending}
-          color="bg-yellow-50 text-yellow-600"
+          value={pendingCount}
+          color="orange"
         />
         <StatCard
-          icon="✅"
+          icon={CheckCircle}
           label="Completed"
-          value={
-            appointments.filter((a: any) => a.status === "completed").length
-          }
-          color="bg-purple-50 text-purple-600"
+          value={completedCount}
+          color="green"
         />
-      </div>
+      </SimpleGrid>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Recent patients */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-gray-800">Recent Patients</h2>
-            <Link
-              href="/patients"
-              className="text-sm text-blue-600 hover:underline"
-            >
-              View all
+      <SimpleGrid cols={{ base: 1, lg: 2 }} spacing="xl">
+        {/* Recent Patients Table */}
+        <Paper p="xl" radius="lg" className="bg-[#0f172a]/40 border border-white/10 backdrop-blur-md">
+          <Group justify="space-between" mb="xl">
+            <Group gap="sm">
+              <ThemeIcon variant="light" color="blue" radius="md"><Users size={18}/></ThemeIcon>
+              <Title order={3} className="text-xl font-bold text-white">Recent Patients</Title>
+            </Group>
+            <Link href="/patients">
+              <Button variant="subtle" color="cyan" size="compact-sm" rightSection={<ArrowUpRight size={14}/>}>
+                View All
+              </Button>
             </Link>
-          </div>
-          {patients.length ? (
-            <table className="w-full text-sm">
+          </Group>
+
+          <Box className="overflow-x-auto">
+            <Table variant="unstyled" verticalSpacing="md" className="text-white">
               <thead>
-                <tr className="text-left text-gray-400 text-xs border-b">
-                  <th className="pb-2">Name</th>
-                  <th className="pb-2">Contact</th>
+                <tr className="border-b border-white/5">
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-left">Patient Name</th>
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-left">Contact</th>
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {patients.slice(0, 5).map((p: any) => (
-                  <tr
-                    key={p.id}
-                    className="border-b last:border-0 hover:bg-gray-50"
-                  >
-                    <td className="py-2.5 font-medium text-gray-900">
-                      {p.name}
-                    </td>
-                    <td className="py-2.5 text-gray-500">{p.contact}</td>
+                {patients.length ? (
+                  patients.slice(0, 5).map((p: any) => (
+                    <tr key={p.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors group">
+                      <td className="py-4 font-semibold">{p.name}</td>
+                      <td className="py-4 text-gray-400 text-sm">{p.contact || 'N/A'}</td>
+                      <td className="py-4 text-right">
+                        <Link href={`/patients/${p.id}`}>
+                           <Button variant="light" size="compact-xs" color="cyan">Details</Button>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} className="text-center py-10 text-gray-500 italic">No patients registered yet</td>
                   </tr>
-                ))}
+                )}
               </tbody>
-            </table>
-          ) : (
-            <p className="text-gray-400 text-sm text-center py-6">
-              No patients yet
-            </p>
-          )}
-        </div>
+            </Table>
+          </Box>
+        </Paper>
 
-        {/* Recent appointments */}
-        <div className="bg-white rounded-xl border border-gray-200 p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-semibold text-gray-800">Recent Appointments</h2>
-            <Link
-              href="/appointments"
-              className="text-sm text-blue-600 hover:underline"
-            >
-              View all
+        {/* Recent Appointments Table */}
+        <Paper p="xl" radius="lg" className="bg-[#0f172a]/40 border border-white/10 backdrop-blur-md">
+           <Group justify="space-between" mb="xl">
+            <Group gap="sm">
+              <ThemeIcon variant="light" color="cyan" radius="md"><Calendar size={18}/></ThemeIcon>
+              <Title order={3} className="text-xl font-bold text-white">Latest Visits</Title>
+            </Group>
+            <Link href="/appointments">
+              <Button variant="subtle" color="cyan" size="compact-sm" rightSection={<ArrowUpRight size={14}/>}>
+                Schedule
+              </Button>
             </Link>
-          </div>
-          {appointments.length ? (
-            <table className="w-full text-sm">
+          </Group>
+
+          <Box className="overflow-x-auto">
+            <Table variant="unstyled" verticalSpacing="md" className="text-white">
               <thead>
-                <tr className="text-left text-gray-400 text-xs border-b">
-                  <th className="pb-2">Patient</th>
-                  <th className="pb-2">Status</th>
+                <tr className="border-b border-white/5">
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-left">Patient</th>
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-center">Status</th>
+                  <th className="text-gray-500 font-bold uppercase text-[10px] tracking-widest pb-4 text-right">Date</th>
                 </tr>
               </thead>
               <tbody>
-                {appointments.slice(0, 5).map((a: any) => (
-                  <tr
-                    key={a.id}
-                    className="border-b last:border-0 hover:bg-gray-50"
-                  >
-                    <td className="py-2.5 font-medium text-gray-900">
-                      {a.patientName || a.patientId}
-                    </td>
-                    <td className="py-2.5">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-semibold capitalize
-                        ${
-                          a.status === "completed"
-                            ? "bg-green-100 text-green-700"
-                            : a.status === "confirmed"
-                              ? "bg-blue-100 text-blue-700"
-                              : a.status === "cancelled"
-                                ? "bg-red-100 text-red-700"
-                                : "bg-yellow-100 text-yellow-700"
-                        }`}
-                      >
-                        {a.status}
-                      </span>
-                    </td>
+                {appointments.length ? (
+                  appointments.slice(0, 5).map((a: any) => (
+                    <tr key={a.id} className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
+                      <td className="py-4 font-semibold text-sm">{a.patientName || a.patientId}</td>
+                      <td className="py-4 text-center">
+                        <Badge 
+                          variant="dot" 
+                          color={a.status === 'completed' ? 'green' : a.status === 'confirmed' ? 'blue' : 'orange'}
+                          className="bg-black/20"
+                        >
+                          {a.status}
+                        </Badge>
+                      </td>
+                      <td className="py-4 text-right text-gray-400 text-xs">
+                        {a.date ? new Date(a.date).toLocaleDateString() : 'N/A'}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={3} className="text-center py-10 text-gray-500 italic">No upcoming appointments</td>
                   </tr>
-                ))}
+                )}
               </tbody>
-            </table>
-          ) : (
-            <p className="text-gray-400 text-sm text-center py-6">
-              No appointments yet
-            </p>
-          )}
-        </div>
-      </div>
-    </div>
+            </Table>
+          </Box>
+        </Paper>
+      </SimpleGrid>
+    </Box>
   );
 }
